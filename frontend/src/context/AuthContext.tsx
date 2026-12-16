@@ -8,6 +8,14 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (username: string, password: string) => Promise<User>;
+  register: (payload: {
+    username: string;
+    email: string;
+    full_name: string;
+    phone?: string;
+    password: string;
+  }) => Promise<User>;
+  loginWithGoogle: (credential: string) => Promise<{ user: User; isNewUser: boolean }>;
   logout: () => Promise<void>;
   hasRole: (...roles: UserRole[]) => boolean;
 }
@@ -58,6 +66,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user;
   }, []);
 
+  const register = useCallback(
+    async (payload: {
+      username: string;
+      email: string;
+      full_name: string;
+      phone?: string;
+      password: string;
+    }) => {
+      const data = await authApi.register(payload);
+      localStorage.setItem(TOKEN_STORAGE.ACCESS, data.access);
+      localStorage.setItem(TOKEN_STORAGE.REFRESH, data.refresh);
+      localStorage.setItem(TOKEN_STORAGE.USER, JSON.stringify(data.user));
+      setUser(data.user);
+      return data.user;
+    },
+    []
+  );
+
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    const data = await authApi.googleAuth(credential);
+    localStorage.setItem(TOKEN_STORAGE.ACCESS, data.access);
+    localStorage.setItem(TOKEN_STORAGE.REFRESH, data.refresh);
+    localStorage.setItem(TOKEN_STORAGE.USER, JSON.stringify(data.user));
+    setUser(data.user);
+    return { user: data.user, isNewUser: Boolean(data.is_new_user) };
+  }, []);
+
   const logout = useCallback(async () => {
     const refresh = localStorage.getItem(TOKEN_STORAGE.REFRESH);
     if (refresh) {
@@ -89,6 +124,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: Boolean(user),
         isLoading,
         login,
+        register,
+        loginWithGoogle,
         logout,
         hasRole,
       }}

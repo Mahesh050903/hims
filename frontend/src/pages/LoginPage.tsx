@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleAuthButton } from "@/components/common/GoogleAuthButton";
 
 type LoginForm = z.infer<typeof loginSchema>;
 
@@ -136,6 +137,21 @@ export function LoginPage() {
                 {submitting ? "Signing in..." : "Sign In"}
               </Button>
             </form>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="mx-3 shrink text-[11px] font-medium uppercase text-slate-400">or</span>
+              <div className="flex-grow border-t border-slate-200" />
+            </div>
+
+            <GoogleAuthButton mode="login" />
+
+            <div className="text-center text-xs text-slate-600">
+              Don&apos;t have an account?{" "}
+              <Link to="/register" className="font-semibold text-primary hover:underline">
+                Register now
+              </Link>
+            </div>
 
             <div className="border-t border-slate-100 pt-4">
               <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">

@@ -21,3 +21,5 @@ services:
         sync: false
       - key: CSRF_TRUSTED_ORIGINS
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

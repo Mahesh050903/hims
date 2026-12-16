@@ -197,3 +197,6 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
+
+# Google OAuth 2.0 (Sign in / Register with Google)
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")

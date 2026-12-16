@@ -476,3 +476,55 @@ class HIMSWorkflowAndPermissionsTestCase(APITestCase):
         self.assertTrue(
             AuditLog.objects.filter(action="PATIENT_DISCHARGED_OVERRIDE").exists()
         )
+
+    def test_self_registration_defaults_to_reception(self):
+        self.client.credentials()
+        resp = self.client.post(
+            "/api/auth/register/",
+            {
+                "username": "new_staff_user",
+                "email": "newstaff@medcorehims.demo",
+                "full_name": "New Staff Member",
+                "phone": "+91-9811112222",
+                "password": "StrongPassword@123",
+                "role": "ADMIN",  # Must be ignored and forced to RECEPTION
+            },
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        self.assertIn("access", resp.data)
+        self.assertEqual(resp.data["user"]["role"], User.Role.RECEPTION)
+
+    def test_google_oauth_signup_and_login(self):
+        from unittest.mock import patch
+        from django.test import override_settings
+
+        self.client.credentials()
+        mock_claims = {
+            "iss": "https://accounts.google.com",
+            "email": "google.user@gmail.com",
+            "email_verified": True,
+            "name": "Google Evaluator",
+        }
+        with override_settings(GOOGLE_CLIENT_ID="test-google-client-id"):
+            with patch("apps.accounts.views.google_id_token.verify_oauth2_token", return_value=mock_claims):
+                # First Google sign-in registers new user
+                r1 = self.client.post(
+                    "/api/auth/google/",
+                    {"credential": "fake-google-jwt"},
+                    format="json",
+                )
+                self.assertEqual(r1.status_code, status.HTTP_201_CREATED)
+                self.assertTrue(r1.data["is_new_user"])
+                self.assertEqual(r1.data["user"]["role"], User.Role.RECEPTION)
+                self.assertIn("access", r1.data)
+
+                # Second Google sign-in logs into existing user
+                r2 = self.client.post(
+                    "/api/auth/google/",
+                    {"credential": "fake-google-jwt"},
+                    format="json",
+                )
+                self.assertEqual(r2.status_code, status.HTTP_200_OK)
+                self.assertFalse(r2.data["is_new_user"])
+                self.assertEqual(r2.data["user"]["email"], "google.user@gmail.com")

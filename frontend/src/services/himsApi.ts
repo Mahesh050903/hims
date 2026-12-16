@@ -26,6 +26,32 @@ export const authApi = {
     });
     return data;
   },
+  register: async (payload: {
+    username: string;
+    email: string;
+    full_name: string;
+    phone?: string;
+    password: string;
+  }) => {
+    const { data } = await api.post<{ access: string; refresh: string; user: User }>(
+      "/auth/register/",
+      payload
+    );
+    return data;
+  },
+  googleAuth: async (credential: string) => {
+    const { data } = await api.post<{
+      access: string;
+      refresh: string;
+      user: User;
+      is_new_user?: boolean;
+    }>("/auth/google/", { credential });
+    return data;
+  },
+  googleConfig: async () => {
+    const { data } = await api.get<{ enabled: boolean; client_id: string }>("/auth/google/config/");
+    return data;
+  },
   logout: async (refresh: string) => {
     const { data } = await api.post("/auth/logout/", { refresh });
     return data;

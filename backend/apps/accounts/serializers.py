@@ -95,6 +95,47 @@ class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()
 
 
+class RegisterSerializer(serializers.ModelSerializer):
+    """Self-registration serializer assigning a safe non-privileged RECEPTION role."""
+
+    password = serializers.CharField(write_only=True, min_length=8)
+    email = serializers.EmailField(required=True)
+    full_name = serializers.CharField(required=True, min_length=2, max_length=150)
+
+    class Meta:
+        model = User
+        fields = ["username", "email", "full_name", "phone", "password"]
+
+    def validate_username(self, value):
+        cleaned = value.strip()
+        if User.objects.filter(username__iexact=cleaned).exists():
+            raise serializers.ValidationError("This username is already taken.")
+        return cleaned
+
+    def validate_email(self, value):
+        cleaned = value.strip().lower()
+        if User.objects.filter(email__iexact=cleaned).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return cleaned
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+        user = User(
+            **validated_data,
+            role=User.Role.RECEPTION,
+            is_active=True,
+        )
+        user.set_password(password)
+        user.save()
+        return user
+
+
+class GoogleAuthSerializer(serializers.Serializer):
+    """Accept Google Identity Services ID token credential."""
+
+    credential = serializers.CharField(write_only=True)
+
+
 class AuditLogSerializer(serializers.ModelSerializer):
     user_name = serializers.CharField(source="user.full_name", read_only=True, default="System")
     user_role = serializers.CharField(source="user.role", read_only=True, default="")

@@ -210,7 +210,7 @@ python manage.py runserver 8000
 - **Swagger UI**: `GET /api/docs/`
 
 Key REST groups:
-- `/api/auth/` (`login/`, `refresh/`, `logout/`, `me/`, `users/`, `audit-logs/`)
+- `/api/auth/` (`login/`, `register/`, `google/`, `google/config/`, `refresh/`, `logout/`, `me/`, `users/`, `audit-logs/`)
 - `/api/patients/` (`{id}/history/`)
 - `/api/doctors/` (`departments/`, `{id}/availability/`, `{id}/toggle-active/`)
 - `/api/appointments/` (`{id}/confirm/`, `{id}/check-in/`, `{id}/complete/`, `{id}/cancel/`)
