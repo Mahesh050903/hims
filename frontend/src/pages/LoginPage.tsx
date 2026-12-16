@@ -75,16 +75,6 @@ export function LoginPage() {
             Appointments, Doctor Consultations, IPD Admissions, Atomic Bed Allocation,
             Itemized Billing, and Payment-Gated Discharge.
           </p>
-          <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur">
-              <div className="font-semibold text-white">Role-Based Access</div>
-              <div className="mt-0.5 text-blue-100">6 enforced clinical &amp; billing roles</div>
-            </div>
-            <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur">
-              <div className="font-semibold text-white">PostgreSQL + JWT</div>
-              <div className="mt-0.5 text-blue-100">ACID transactions &amp; audit logging</div>
-            </div>
-          </div>
         </div>
 
         {/* Login Card */}
